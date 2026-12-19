@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# platform-web
 
-## Getting Started
+## 1. Purpose and responsibility
 
-First, run the development server:
+The Travel Lifestyle Platform's web front end: the public portfolio Hub and, after sign-in, each user's Hub with tiles for Food, Shopping, Finance and Travel. Installable as a PWA. Owns presentation only — business logic lives in the backend services behind `api-gateway`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 2. Repository classification
+
+**Application/frontend** (`REP-CLS-01`).
+
+## 3. Technology/runtime prerequisites
+
+Node.js 22, npm. Next.js 16 (App Router), Tailwind CSS 4, shadcn/ui — per the project's ADR-020. Docker for the container image.
+
+## 4. Local setup
+
+```
+npm ci
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 5. How to run the primary workload
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+npm run dev        # http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 6. Canonical commands
 
-## Learn More
+| Command | Status |
+|---|---|
+| `setup` | `npm ci` |
+| `run` | `npm run dev` |
+| `lint` | `npm run lint` |
+| `test` | `npm test` (Vitest) |
+| `build` | `npm run build` (standalone output) |
+| `package` | `docker build -t platform-web .` |
+| `validate` | `npm run lint && npm run typecheck && npm test` |
 
-To learn more about Next.js, take a look at the following resources:
+## 7. Configuration contract
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+See [`.env.example`](.env.example). No secrets in the repository or the image; production values come from SOPS-encrypted secrets in `platform-infrastructure`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 8. Main system boundaries and owned interfaces
 
-## Deploy on Vercel
+Owns: pages, the web app manifest, `GET /api/health` (liveness). Does not own: authentication (Authentik, ADR-016), domain data (backend services, R2+), routing at the edge (NGINX, ADR-015).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 9. Relevant architecture / ADR documentation
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[ADR-002](https://github.com/Travel-Lifestyle-Platform/engineering-ecosystem/blob/main/docs/adr/ADR-002-language-framework-baseline.md) (TypeScript/Next.js), [ADR-015](https://github.com/Travel-Lifestyle-Platform/engineering-ecosystem/blob/main/docs/adr/ADR-015-edge-cloudflare-tunnel-nginx.md) (edge), [ADR-016](https://github.com/Travel-Lifestyle-Platform/engineering-ecosystem/blob/main/docs/adr/ADR-016-authentik-authentication.md) (login); project ADR-018 (delivery) and ADR-020 (PWA, zero cost). Repository-local ADRs: [`docs/adr/`](docs/adr/).
+
+## 10. Deployment or publication entry point
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds, scans (Trivy) and pushes `ghcr.io/travel-lifestyle-platform/platform-web:<sha>` on `main`. Clusters pull it via `platform-infrastructure` overlays — Argo CD (dev), Flux (prod).
+
+## 11. Operational/runbook entry point
+
+`platform-infrastructure/docs/runbooks/`. Liveness: `GET /api/health` → `{"status":"ok"}`.
+
+## 12. Known repository-specific standards and deviations
+
+Content-Security-Policy allows `'unsafe-inline'` scripts until nonce-based CSP is introduced (marked `shortcut:` in `next.config.ts`). This repository is public: no internal hostnames, IPs or secrets.
