@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import tokens from "../../design/tokens.json";
 import "./globals.css";
 
+// Families must match design/tokens.json `font` (checked by tokens.test.ts).
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -19,8 +21,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#07070c" },
+    { media: "(prefers-color-scheme: light)", color: tokens.themes.light.color.background.$value },
+    { media: "(prefers-color-scheme: dark)", color: tokens.themes.dark.color.background.$value },
   ],
 };
 

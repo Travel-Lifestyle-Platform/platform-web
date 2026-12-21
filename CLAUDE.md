@@ -13,6 +13,7 @@ Governed by: `000_ENGINEERING_PLAYBOOK.md`, `020_REPOSITORY_STANDARD.md`; platfo
 Constraints and hazards:
 
 - Public repository — never commit secrets, internal hostnames, IPs, ports or versions of the home lab.
+- Look (fonts, colours, radius, brand images) comes only from `design/tokens.json` → `npm run tokens`; never hard-code them.
 - English only (ADR-020). Tailwind + shadcn/ui; add shadcn components with `npx shadcn@latest add`, don't hand-copy.
 - Zero-cost policy: no paid APIs or paid AI (ADR-020).
 - Tokens never in localStorage; sessions via HttpOnly cookies (login Story).
