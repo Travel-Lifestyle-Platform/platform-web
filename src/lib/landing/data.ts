@@ -158,12 +158,3 @@ export const FAILURES = [
   { what: "The whole host goes down", then: "Monitoring on the separate storage alerts; restore from last night's backup." },
 ];
 
-// shortcut: hand-written until release notes are generated from version tags (next step)
-export const SHIPPED = [
-  { kind: "privacy", color: C.violet, what: "Signing out no longer writes tokens to logs", when: "Sat 20 Dec" },
-  { kind: "feature", color: C.cyan, what: "Sign-in, invite only", when: "Fri 19 Dec" },
-  { kind: "ops", color: C.green, what: "A stopped app now restarts by itself in seconds", when: "Fri 19 Dec" },
-  { kind: "security", color: C.amber, what: "Security headers on every page", when: "Thu 18 Dec" },
-  { kind: "ops", color: C.green, what: "Every change is tested and scanned before release", when: "Wed 17 Dec" },
-];
-
