@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -14,11 +14,22 @@ type Props = {
   children: ReactNode;
 };
 
+// Diagrams switch to icons below 52rem of their own width (≈ 908 px of window); a little slack so a
+// button is always there when icons are, at the cost of a few idle buttons between 908 and 960 px.
+const NARROW = "(max-width: 960px)";
+const subscribe = (onChange: () => void) => {
+  const mq = window.matchMedia(NARROW);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+
 /**
- * A diagram box as a button. When the diagram is icons only, a tap opens a bubble with the box's words;
+ * A diagram box. It is a button only where a tap does something: it can be selected, or the diagram is narrow.
+ * In a narrow (icons only) diagram a tap opens a bubble with the box's words;
  * it closes on a second tap, a tap elsewhere or Escape. With words visible the bubble never shows.
  */
 export function NodeTap({ name, sub, tag, className, style, pressed, onPress, children }: Props) {
+  const narrow = useSyncExternalStore(subscribe, () => window.matchMedia(NARROW).matches, () => false);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
 
@@ -34,6 +45,8 @@ export function NodeTap({ name, sub, tag, className, style, pressed, onPress, ch
     };
   }, [open]);
 
+  if (!narrow && !onPress) return <div className={className} style={style}>{children}</div>;
+
   return (
     <button
       ref={ref}
@@ -43,7 +56,7 @@ export function NodeTap({ name, sub, tag, className, style, pressed, onPress, ch
         setOpen(!open);
         onPress?.();
       }}
-      className={cn(className, "relative cursor-pointer @min-[52rem]:cursor-default", onPress && "@min-[52rem]:cursor-pointer")}
+      className={cn(className, "relative cursor-pointer")}
       style={style}
     >
       {children}

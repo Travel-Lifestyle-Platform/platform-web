@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { C } from "@/lib/landing/data";
-import { runChecks } from "@/lib/landing/health";
+import { CHECK_NAMES, runChecks } from "@/lib/landing/health";
 import { getShipped } from "@/lib/landing/shipped";
 import { Card, Section } from "./section";
 
@@ -46,7 +46,7 @@ function ChecksCard({ checks, at }: { checks?: Awaited<ReturnType<typeof runChec
         {!checks ? "Checking…" : allOk ? "All systems operational" : "Some parts need attention"}
       </div>
       <ul className="flex flex-col gap-2" aria-busy={!checks}>
-        {(checks ?? [{ name: "Web app" }, { name: "Sign-in" }, { name: "Release notes" }]).map((c) => {
+        {(checks ?? CHECK_NAMES.map((name) => ({ name }))).map((c) => {
           const ok = "ok" in c ? c.ok : undefined;
           return (
             <li key={c.name} className="flex items-center justify-between gap-3 rounded-xl bg-secondary px-3.5 py-2.5 text-sm">
@@ -76,7 +76,9 @@ async function Shipped() {
         <span className="font-semibold">What shipped</span>
         <span className="text-sm text-muted-foreground">from release notes</span>
       </div>
-      {shipped.length === 0 ? (
+      {shipped === null ? (
+        <p className="text-sm text-muted-foreground">Release notes are unavailable right now — try again later.</p>
+      ) : shipped.length === 0 ? (
         <p className="text-sm text-muted-foreground">The first release is on its way — its notes will appear here.</p>
       ) : (
         <ul className="flex flex-col gap-3">

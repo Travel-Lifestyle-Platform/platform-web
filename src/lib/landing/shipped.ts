@@ -17,7 +17,8 @@ export function parseNotes(body: string): { kind: string; what: string }[] {
 
 type Release = { tag_name: string; body: string | null; published_at: string | null; draft: boolean };
 
-export async function getShipped(): Promise<Shipped[]> {
+/** Latest release-note lines; `null` when GitHub did not answer (as opposed to `[]`: no releases yet). */
+export async function getShipped(): Promise<Shipped[] | null> {
   "use cache";
   cacheLife("hours");
   try {
@@ -27,7 +28,7 @@ export async function getShipped(): Promise<Shipped[]> {
           headers: { Accept: "application/vnd.github+json" },
           signal: AbortSignal.timeout(5000),
         });
-        if (!res.ok) return [];
+        if (!res.ok) throw new Error(`GitHub ${res.status}`);
         return (await res.json()) as Release[];
       }),
     );
@@ -41,7 +42,7 @@ export async function getShipped(): Promise<Shipped[]> {
       })
       .slice(0, MAX_ITEMS);
   } catch {
-    // GitHub unreachable or rate-limited: the section says so instead of breaking the page
-    return [];
+    // GitHub unreachable or rate-limited: the page says so instead of breaking
+    return null;
   }
 }

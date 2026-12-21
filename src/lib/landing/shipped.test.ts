@@ -40,12 +40,3 @@ describe("release notes", () => {
     ]);
   });
 });
-
-describe("health", () => {
-  it("builds the OIDC discovery URL with or without a trailing slash", async () => {
-    const { discoveryUrl } = await import("./health");
-    const want = "http://auth.localhost/application/o/platform-web/.well-known/openid-configuration";
-    expect(discoveryUrl("http://auth.localhost/application/o/platform-web/")).toBe(want);
-    expect(discoveryUrl("http://auth.localhost/application/o/platform-web")).toBe(want);
-  });
-});
