@@ -30,7 +30,6 @@ export async function GET(request: Request) {
     sub: claims.sub,
     name: typeof claims.name === "string" ? claims.name : undefined,
     email: typeof claims.email === "string" ? claims.email : undefined,
-    idToken: tokens.id_token!,
   };
   jar.set(SESSION_COOKIE, await seal(session, env.sessionSecret, SESSION_MAX_AGE), cookieOptions(env.appUrl, SESSION_MAX_AGE));
   return Response.redirect(`${env.appUrl}/`, 302);

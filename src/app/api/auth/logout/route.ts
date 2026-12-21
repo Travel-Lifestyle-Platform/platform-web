@@ -11,9 +11,8 @@ export async function GET() {
   (await cookies()).delete(SESSION_COOKIE);
   if (!session) return Response.redirect(`${env.appUrl}/`, 302);
 
-  const url = client.buildEndSessionUrl(await oidcConfig(env), {
-    id_token_hint: session.idToken,
-    post_logout_redirect_uri: `${env.appUrl}/`,
-  });
+  // No id_token_hint: Authentik logs request URLs, and the token carries name + email (GDPR data minimisation).
+  // Without the hint Authentik rejects post_logout_redirect_uri, so its logout flow redirects back (platform-infrastructure blueprint).
+  const url = client.buildEndSessionUrl(await oidcConfig(env), { client_id: env.clientId });
   return Response.redirect(url, 302);
 }
