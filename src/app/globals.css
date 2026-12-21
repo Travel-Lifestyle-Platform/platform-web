@@ -81,7 +81,7 @@
 /* Landing page motion; all of it stops when the device asks for reduced motion. */
 @keyframes flow-down {
   from { top: 0; }
-  to { top: calc(100% - 8px); }
+  to { top: calc(100% - 12px); }
 }
 @keyframes flow-across {
   from { left: 0; }
@@ -92,8 +92,9 @@
 }
 .flow-dot { animation: flow-down 1.8s linear infinite; }
 .track-dot { animation: flow-across 5s linear infinite; }
+.track-dot-down { animation: flow-down 5s linear infinite; }
 .blink { animation: soft-blink 2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .flow-dot, .track-dot, .blink { animation: none; }
+  .flow-dot, .track-dot, .track-dot-down, .blink { animation: none; }
   .motion-dot { display: none; }
 }

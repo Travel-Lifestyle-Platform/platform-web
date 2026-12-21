@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { FlowNode, Link, Tier, Unit } from "@/lib/landing/data";
 import { cn } from "@/lib/utils";
+import { NodeTap } from "./node-tap";
 
 const tint = (color: string, pct: number) => `color-mix(in oklab, ${color} ${pct}%, transparent)`;
 
@@ -130,12 +131,18 @@ function NodeCard({ node, selected, onSelect }: { node: FlowNode; selected: bool
     "flex flex-col gap-0.5 rounded-[14px] border bg-secondary p-2 text-left transition-colors @min-[52rem]:w-42 @min-[52rem]:p-3",
     node.kind !== "now" && "border-dashed",
   );
-  if (node.id && onSelect) {
-    return (
-      <button type="button" title={node.name} aria-pressed={selected} onClick={() => onSelect(node.id!)} className={cn(cls, "cursor-pointer")} style={style}>
-        {body}
-      </button>
-    );
-  }
-  return <div title={node.name} className={cls} style={style}>{body}</div>;
+  const selectable = !!node.id && !!onSelect;
+  return (
+    <NodeTap
+      name={node.name}
+      sub={node.sub}
+      tag={node.kind === "idea" ? "idea · needs a decision" : node.nudges ? "✦ nudges" : undefined}
+      className={cls}
+      style={style}
+      pressed={selectable ? selected : undefined}
+      onPress={selectable ? () => onSelect(node.id!) : undefined}
+    >
+      {body}
+    </NodeTap>
+  );
 }

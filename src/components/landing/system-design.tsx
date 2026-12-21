@@ -111,18 +111,24 @@ export function SystemDesign() {
           <span className="font-semibold">Life of one request</span>
           <span className="text-sm text-muted-foreground">target: under 200 ms end to end</span>
         </div>
-        <div className="relative h-1 rounded-full bg-accent">
+        {/* The pulse follows the steps: across on wide screens, down when they stack on a phone. */}
+        <div className="relative h-1 rounded-full bg-accent max-sm:hidden">
           <span className="track-dot absolute -top-1 size-3 rounded-full bg-brand-2 shadow-[0_0_14px_var(--brand-2)]" />
         </div>
-        <ol className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
-          {REQUEST_STEPS.map((s, i) => (
-            <li key={s.name} className="flex flex-col gap-1 rounded-2xl border bg-secondary p-3.5">
-              <span className="font-mono text-[11px] text-brand-2">{i + 1} · {s.ms}</span>
-              <b className="text-[15px]">{s.name}</b>
-              <span className="text-[12.5px] text-muted-foreground">{s.guard}</span>
-            </li>
-          ))}
-        </ol>
+        <div className="relative">
+          <div className="absolute top-2 bottom-2 left-1 w-1 rounded-full bg-accent sm:hidden" aria-hidden>
+            <span className="track-dot-down absolute -left-1 size-3 rounded-full bg-brand-2 shadow-[0_0_14px_var(--brand-2)]" />
+          </div>
+          <ol className="grid gap-2.5 max-sm:pl-7 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
+            {REQUEST_STEPS.map((s, i) => (
+              <li key={s.name} className="flex flex-col gap-1 rounded-2xl border bg-secondary p-3.5">
+                <span className="font-mono text-[11px] text-brand-2">{i + 1} · {s.ms}</span>
+                <b className="text-[15px]">{s.name}</b>
+                <span className="text-[12.5px] text-muted-foreground">{s.guard}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </Card>
 
       <Card className="flex flex-col gap-4 bg-card/60">

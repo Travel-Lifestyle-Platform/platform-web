@@ -40,7 +40,9 @@ export function Hub() {
 
   return (
     <section id="hub" className="mx-auto flex w-full max-w-[1000px] scroll-mt-20 flex-col gap-3 px-4 pb-10 sm:px-6">
-      <div className="flex gap-2 overflow-x-auto p-0.5 [scrollbar-width:none]" aria-label="Apps">
+      {/* Centred; below 44rem of width the tabs no longer fit with words, so they become icons only. */}
+      <div className="@container">
+      <div className="flex justify-center gap-2 p-0.5" aria-label="Apps">
         {APPS.map((a) => {
           const on = a.id === app;
           return (
@@ -48,16 +50,18 @@ export function Hub() {
               key={a.id}
               type="button"
               aria-pressed={on}
+              title={a.name}
               onClick={() => setApp(on ? null : a.id)}
-              className="flex shrink-0 cursor-pointer items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm transition-colors"
+              className="flex shrink-0 cursor-pointer items-center gap-2 rounded-full border bg-card px-3.5 py-2 text-sm transition-colors @min-[44rem]:px-4"
               style={on ? { borderColor: a.color, background: `color-mix(in oklab, ${a.color} 20%, transparent)` } : undefined}
             >
-              <span className="text-base" aria-hidden>{a.emoji}</span>
-              <span className="font-semibold">{a.name}</span>
-              <span className="text-[11px] text-muted-foreground">later</span>
+              <span className="text-lg @min-[44rem]:text-base" aria-hidden>{a.emoji}</span>
+              <span className="font-semibold @max-[44rem]:sr-only">{a.name}</span>
+              <span className="text-[11px] text-muted-foreground @max-[44rem]:sr-only">later</span>
             </button>
           );
         })}
+      </div>
       </div>
 
       <div className="flex flex-col gap-3.5 rounded-[28px] border border-brand/40 bg-card p-4 shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--brand)_60%,transparent)] sm:p-5">
