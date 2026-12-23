@@ -1,5 +1,5 @@
 // Builds design/tokens.json (single source of truth for the look) into:
-//   src/app/tokens.generated.css — CSS variables, dark by default, light when the device asks
+//   src/app/tokens.generated.css — CSS variables; <html data-theme> picks the theme (set by src/lib/theme.ts)
 //   public/brand/*               — copies of the brand images
 // Run: npm run tokens
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -25,11 +25,10 @@ ${fonts}
 ${vars(tokens.themes[def].color, "  ")}
 }
 
-@media (prefers-color-scheme: ${other}) {
-  :root {
-    color-scheme: ${other};
-${vars(tokens.themes[other].color, "    ")}
-  }
+/* Without JS (no data-theme) the default theme stays. */
+:root[data-theme="${other}"] {
+  color-scheme: ${other};
+${vars(tokens.themes[other].color, "  ")}
 }
 `;
 }

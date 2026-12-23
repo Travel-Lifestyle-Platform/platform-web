@@ -12,7 +12,13 @@ import { Account } from "./account";
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col bg-[radial-gradient(900px_500px_at_50%_-5%,color-mix(in_oklab,var(--brand)_30%,transparent),transparent_65%)]">
-      <SiteNav />
+      <SiteNav
+        account={
+          <Suspense fallback={null}>
+            <Account />
+          </Suspense>
+        }
+      />
 
       <main className="flex flex-col">
         <section className="mx-auto flex max-w-[900px] flex-col items-center gap-4.5 px-4 pt-16 pb-9 text-center sm:px-6">
@@ -27,9 +33,6 @@ export default function Home() {
           <p className="max-w-[640px] text-lg text-muted-foreground">
             Food, shopping, money and trips for the people you share life with — self-hosted on a few small VMs, built and run like a production system. Invite only.
           </p>
-          <Suspense fallback={null}>
-            <Account />
-          </Suspense>
         </section>
 
         <Hub />

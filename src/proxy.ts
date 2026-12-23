@@ -34,5 +34,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Pages only: sign-in routes manage the cookie themselves, static files need no session.
-  matcher: ["/((?!api/auth|_next/static|_next/image|favicon.ico|.*\\.(?:png|svg|ico|webp|jpg)$).*)"],
+  matcher: ["/((?!api/auth|_next/static|_next/image|icon.svg|.*\\.(?:png|svg|ico|webp|jpg)$).*)"],
 };

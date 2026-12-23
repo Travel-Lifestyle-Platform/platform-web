@@ -1,7 +1,8 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const LINKS = [
   ["#hub", "Hub"],
@@ -11,8 +12,8 @@ const LINKS = [
   ["#status", "Status"],
 ];
 
-/** Links in a row on wide screens; behind a menu button on phones. */
-export function SiteNav() {
+/** Links in a row on wide screens; behind a menu button on phones. `account` (sign in/out) stays top right on both. */
+export function SiteNav({ account }: { account?: ReactNode }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -36,16 +37,20 @@ export function SiteNav() {
               <a key={href} href={href} className="text-muted-foreground hover:text-foreground">{label}</a>
             ))}
           </div>
-          <button
-            type="button"
-            className="flex size-9 cursor-pointer items-center justify-center rounded-full hover:bg-accent md:hidden"
-            aria-expanded={open}
-            aria-controls="site-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
-          </button>
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle />
+            {account}
+            <button
+              type="button"
+              className="flex size-9 cursor-pointer items-center justify-center rounded-full hover:bg-accent md:hidden"
+              aria-expanded={open}
+              aria-controls="site-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen(!open)}
+            >
+              {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+            </button>
+          </div>
         </div>
         {open && (
           <div id="site-menu" className="flex flex-col pt-2 pb-1 md:hidden">

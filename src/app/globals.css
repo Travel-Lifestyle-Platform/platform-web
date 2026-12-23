@@ -4,12 +4,8 @@
 /* Colours, radius and fonts come from design/tokens.json. */
 @import "./tokens.generated.css";
 
-/* Dark is the default; light only when the device asks for it. */
-@custom-variant dark {
-  @media not (prefers-color-scheme: light) {
-    @slot;
-  }
-}
+/* Dark unless the page is switched to light (data-theme, see src/lib/theme.ts). */
+@custom-variant dark (&:not(:where([data-theme="light"], [data-theme="light"] *)));
 
 @theme inline {
   --color-background: var(--background);
