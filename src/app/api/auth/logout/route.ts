@@ -11,8 +11,14 @@ export async function GET() {
   (await cookies()).delete(SESSION_COOKIE);
   if (!session) return Response.redirect(`${env.appUrl}/`, 302);
 
+  const config = await oidcConfig(env);
+  if (session.refreshToken) {
+    // A copied cookie must not keep minting access tokens after sign-out.
+    await client.tokenRevocation(config, session.refreshToken).catch((e) => console.error("Refresh token revocation failed", e instanceof Error ? e.message : e));
+  }
+
   // No id_token_hint: Authentik logs request URLs, and the token carries name + email (GDPR data minimisation).
   // Without the hint Authentik rejects post_logout_redirect_uri, so its logout flow redirects back (platform-infrastructure blueprint).
-  const url = client.buildEndSessionUrl(await oidcConfig(env), { client_id: env.clientId });
+  const url = client.buildEndSessionUrl(config, { client_id: env.clientId });
   return Response.redirect(url, 302);
 }

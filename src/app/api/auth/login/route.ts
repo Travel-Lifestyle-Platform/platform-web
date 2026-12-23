@@ -11,7 +11,7 @@ export async function GET() {
   const state = client.randomState();
   const url = client.buildAuthorizationUrl(await oidcConfig(env), {
     redirect_uri: `${env.appUrl}/api/auth/callback`,
-    scope: "openid email profile",
+    scope: "openid email profile offline_access", // offline_access: Authentik issues a refresh token only with it
     code_challenge: await client.calculatePKCECodeChallenge(verifier),
     code_challenge_method: "S256",
     state,

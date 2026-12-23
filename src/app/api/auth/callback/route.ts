@@ -1,6 +1,7 @@
 import * as client from "openid-client";
 import { cookies } from "next/headers";
-import { authEnv, cookieOptions, LOGIN_COOKIE, oidcConfig, SESSION_COOKIE, SESSION_MAX_AGE, type Session } from "@/lib/auth";
+import { authEnv, cookieOptions, LOGIN_COOKIE, oidcConfig, SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/auth";
+import { sessionFromTokens } from "@/lib/refresh";
 import { seal, unseal } from "@/lib/session";
 
 export async function GET(request: Request) {
@@ -25,12 +26,8 @@ export async function GET(request: Request) {
     return Response.redirect(`${env.appUrl}/?error=login_failed`, 302);
   }
 
-  const claims = tokens.claims()!;
-  const session: Session = {
-    sub: claims.sub,
-    name: typeof claims.name === "string" ? claims.name : undefined,
-    email: typeof claims.email === "string" ? claims.email : undefined,
-  };
+  // Access + refresh token only; the ID token is not kept (cookie size, and the name comes from Platform Identity).
+  const session = sessionFromTokens(tokens, Math.floor(Date.now() / 1000));
   jar.set(SESSION_COOKIE, await seal(session, env.sessionSecret, SESSION_MAX_AGE), cookieOptions(env.appUrl, SESSION_MAX_AGE));
   return Response.redirect(`${env.appUrl}/`, 302);
 }

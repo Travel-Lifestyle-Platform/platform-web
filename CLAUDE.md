@@ -16,4 +16,4 @@ Constraints and hazards:
 - Look (fonts, colours, radius, brand images) comes only from `design/tokens.json` → `npm run tokens`; never hard-code them.
 - English only (ADR-020). Tailwind + shadcn/ui; add shadcn components with `npx shadcn@latest add`, don't hand-copy.
 - Zero-cost policy: no paid APIs or paid AI (ADR-020).
-- Tokens never in localStorage; sessions via HttpOnly cookies (login Story).
+- Tokens never in localStorage or client JS: the encrypted HttpOnly session cookie holds only access + refresh token (under 4 KB); `src/proxy.ts` refreshes them; platform calls go server-side through `api-gateway` (`src/lib/platform.ts`).

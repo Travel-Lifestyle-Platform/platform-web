@@ -1,5 +1,6 @@
 import { buttonVariants } from "@/components/ui/button";
 import { getSession } from "@/lib/auth";
+import { getMe } from "@/lib/platform";
 
 export async function Account() {
   const session = await getSession();
@@ -10,9 +11,10 @@ export async function Account() {
       </a>
     );
   }
+  const me = await getMe(session.accessToken);
   return (
     <div className="flex flex-col items-center gap-3">
-      <p>Signed in as {session.name ?? session.email ?? "you"}</p>
+      <p>Signed in as {me?.displayName ?? "you"}</p>
       <a href="/api/auth/logout" className={buttonVariants({ variant: "outline" })}>
         Sign out
       </a>

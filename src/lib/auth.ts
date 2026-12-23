@@ -1,12 +1,13 @@
 import * as client from "openid-client";
 import { cookies } from "next/headers";
+import type { Session } from "./refresh";
 import { unseal } from "./session";
 
 export const SESSION_COOKIE = "session";
 export const LOGIN_COOKIE = "oidc_login"; // state + PKCE verifier while at Authentik
 export const SESSION_MAX_AGE = 60 * 60 * 8;
 
-export type Session = { sub: string; name?: string; email?: string };
+export type { Session };
 
 export function authEnv() {
   const { OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET, SESSION_SECRET, APP_URL } = process.env;
