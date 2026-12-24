@@ -1,3 +1,4 @@
+import { ShoppingCart, Users, Utensils } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getSession } from "@/lib/auth";
 import { daysLeft, getMe } from "@/lib/platform";
@@ -20,9 +21,18 @@ export async function Account() {
           Access ends {left <= 0 ? "now" : `in ${left} day${left === 1 ? "" : "s"}`} · ask the owner to extend it
         </span>
       )}
+      <a href="/shopping" className="flex items-center gap-1 text-muted-foreground hover:text-foreground" title="Shopping">
+        <ShoppingCart className="size-4" aria-hidden />
+        <span className="sr-only lg:not-sr-only">Shopping</span>
+      </a>
+      <a href="/food" className="flex items-center gap-1 text-muted-foreground hover:text-foreground" title="Food">
+        <Utensils className="size-4" aria-hidden />
+        <span className="sr-only lg:not-sr-only">Food</span>
+      </a>
       {me?.owner && (
-        <a href="/people" className="text-muted-foreground hover:text-foreground">
-          People
+        <a href="/people" className="flex items-center gap-1 text-muted-foreground hover:text-foreground" title="People">
+          <Users className="size-4" aria-hidden />
+          <span className="sr-only lg:not-sr-only">People</span>
         </a>
       )}
       <span className="hidden max-w-[16ch] truncate text-muted-foreground sm:inline" title={me?.displayName ?? undefined}>

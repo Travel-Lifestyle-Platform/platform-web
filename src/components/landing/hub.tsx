@@ -57,7 +57,7 @@ export function Hub() {
             >
               <span className="text-lg @min-[44rem]:text-base" aria-hidden>{a.emoji}</span>
               <span className="font-semibold @max-[44rem]:sr-only">{a.name}</span>
-              <span className="text-[11px] text-muted-foreground @max-[44rem]:sr-only">later</span>
+              <span className="text-[11px] text-muted-foreground @max-[44rem]:sr-only">{"href" in a ? "open" : "later"}</span>
             </button>
           );
         })}
@@ -75,6 +75,11 @@ export function Hub() {
         </div>
         <p className="rounded-xl border border-dashed bg-secondary px-3 py-2.5 text-sm text-muted-foreground">
           {picked ? picked.note : "Tap an app above to see what it brings here."}
+          {picked && "href" in picked && (
+            <a href={picked.href} className="ml-1.5 font-medium text-foreground underline underline-offset-4">
+              Open {picked.name} →
+            </a>
+          )}
         </p>
       </div>
     </section>

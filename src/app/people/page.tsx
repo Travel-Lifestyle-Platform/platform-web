@@ -7,7 +7,7 @@ import { getSession } from "@/lib/auth";
 import { daysLeft, getMe, getPeople } from "@/lib/platform";
 import { Account } from "../account";
 import { block, extend, remove, unblock } from "./actions";
-import { SubmitButton } from "./submit-button";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export const metadata: Metadata = { title: "People · Lifestyle Platform" };
 

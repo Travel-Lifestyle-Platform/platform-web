@@ -9,7 +9,7 @@ import { SystemDesign } from "@/components/landing/system-design";
 import { ARCHITECTURE, C } from "@/lib/landing/data";
 import { Account } from "./account";
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <div className="flex flex-1 flex-col bg-[radial-gradient(900px_500px_at_50%_-5%,color-mix(in_oklab,var(--brand)_30%,transparent),transparent_65%)]">
       <SiteNav
@@ -21,6 +21,9 @@ export default function Home() {
       />
 
       <main className="flex flex-col">
+        <Suspense fallback={null}>
+          <Blocked searchParams={searchParams} />
+        </Suspense>
         <section className="mx-auto flex max-w-[900px] flex-col items-center gap-4.5 px-4 pt-16 pb-9 text-center sm:px-6">
           <span className="flex items-center gap-2 rounded-full border border-brand-3/30 bg-brand-3/10 px-3 py-1.5 font-mono text-xs text-brand-3">
             <span className="blink size-1.5 rounded-full bg-brand-3" aria-hidden />
@@ -60,5 +63,15 @@ export default function Home() {
         </div>
       </footer>
     </div>
+  );
+}
+
+/** After a blocked or deleted person was signed out (TC-L11); says why, without telling anyone else anything. */
+async function Blocked({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  if (!("blocked" in (await searchParams))) return null;
+  return (
+    <p role="alert" className="mx-auto mt-6 max-w-[640px] rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-center text-sm text-amber-700 dark:text-amber-300">
+      You have been signed out: your access has ended. Ask the owner if you think this is a mistake.
+    </p>
   );
 }
