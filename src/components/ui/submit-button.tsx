@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 
-// Disabled while its form is sending, so a double click extends once, not twice.
+// Disabled while its form is sending, so a double click acts once, not twice.
 export function SubmitButton({
   className,
   children,
