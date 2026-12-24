@@ -6,7 +6,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { getSession } from "@/lib/auth";
 import { daysLeft, getMe, getPeople } from "@/lib/platform";
 import { Account } from "../account";
-import { block, extend, remove } from "./actions";
+import { block, extend, remove, unblock } from "./actions";
+import { SubmitButton } from "./submit-button";
 
 export const metadata: Metadata = { title: "People · Lifestyle Platform" };
 
@@ -47,9 +48,8 @@ async function PeopleList() {
     <>
       <h1 className="font-heading text-3xl font-semibold">People</h1>
       <p className="mt-2 text-muted-foreground">
-        Everyone gets 6 months of access. You get a Telegram reminder before it
-        ends; after the end it keeps working for 7 more days, then it is
-        blocked. Data stays until you delete the person.
+        Everyone gets 6 months of access. After the end it keeps working for 7
+        more days, then it is blocked. Data stays until you delete the person.
       </p>
       <ul className="mt-8 flex flex-col gap-3">
         {people.map((p) => {
@@ -80,21 +80,38 @@ async function PeopleList() {
               </div>
               {!p.owner && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <form action={extend}>
-                    <input type="hidden" name="id" value={p.identityId} />
-                    <button
-                      className={buttonVariants({
-                        size: "sm",
-                        className: "rounded-full",
-                      })}
-                    >
-                      Extend 6 months
-                    </button>
-                  </form>
+                  {p.status === "SUSPENDED" && left !== null && left > 0 ? (
+                    // Blocked by hand, end still ahead: just let them back in.
+                    <form action={unblock}>
+                      <input type="hidden" name="id" value={p.identityId} />
+                      <SubmitButton
+                        className={buttonVariants({
+                          size: "sm",
+                          className: "rounded-full",
+                        })}
+                      >
+                        Unblock
+                      </SubmitButton>
+                    </form>
+                  ) : (
+                    <form action={extend}>
+                      <input type="hidden" name="id" value={p.identityId} />
+                      <SubmitButton
+                        className={buttonVariants({
+                          size: "sm",
+                          className: "rounded-full",
+                        })}
+                      >
+                        {p.status === "SUSPENDED"
+                          ? "Unblock + 6 months"
+                          : "Extend 6 months"}
+                      </SubmitButton>
+                    </form>
+                  )}
                   {p.status !== "SUSPENDED" && (
                     <form action={block}>
                       <input type="hidden" name="id" value={p.identityId} />
-                      <button
+                      <SubmitButton
                         className={buttonVariants({
                           size: "sm",
                           variant: "outline",
@@ -102,7 +119,7 @@ async function PeopleList() {
                         })}
                       >
                         Block now
-                      </button>
+                      </SubmitButton>
                     </form>
                   )}
                   {/* Two steps without JS: open, then confirm. */}
@@ -126,7 +143,7 @@ async function PeopleList() {
                         Delete {p.displayName ?? "this person"} and all their
                         data? This cannot be undone.
                       </p>
-                      <button
+                      <SubmitButton
                         className={buttonVariants({
                           size: "sm",
                           variant: "destructive",
@@ -134,7 +151,7 @@ async function PeopleList() {
                         })}
                       >
                         Yes, delete
-                      </button>
+                      </SubmitButton>
                     </form>
                   </details>
                 </div>

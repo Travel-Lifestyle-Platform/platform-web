@@ -17,7 +17,7 @@ export async function Account() {
     <div className="flex items-center gap-2.5 text-sm whitespace-nowrap">
       {left !== null && left <= 14 && (
         <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-600 dark:text-amber-300" role="status">
-          Access ends {left <= 0 ? "now" : `in ${left} day${left === 1 ? "" : "s"}`} · the owner has been asked
+          Access ends {left <= 0 ? "now" : `in ${left} day${left === 1 ? "" : "s"}`} · ask the owner to extend it
         </span>
       )}
       {me?.owner && (

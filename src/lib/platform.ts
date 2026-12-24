@@ -26,6 +26,7 @@ async function call<T>(accessToken: string, path: string, method = "GET"): Promi
 export const getMe = (accessToken: string) => call<Me>(accessToken, "/me");
 export const getPeople = (accessToken: string) => call<Person[]>(accessToken, "/people");
 export const extendPerson = (accessToken: string, id: string) => call<Person>(accessToken, `/people/${id}/extend`, "POST");
+export const unblockPerson = (accessToken: string, id: string) => call<object>(accessToken, `/people/${id}/unblock`, "POST");
 export const blockPerson = (accessToken: string, id: string) => call<object>(accessToken, `/people/${id}/block`, "POST");
 export const deletePerson = (accessToken: string, id: string) => call<object>(accessToken, `/people/${id}`, "DELETE");
 
