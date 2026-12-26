@@ -44,7 +44,7 @@ const n = (name: string, sub: string, icon: LucideIcon, color: string, kind: Kin
 export const APPS = [
   { id: "food", name: "Food", emoji: "🍲", color: C.food, href: "/food", note: "Food → Hub: tonight's recipe, and its ingredients sent to the shopping list." },
   { id: "shopping", name: "Shopping", emoji: "🛒", color: C.shopping, href: "/shopping", note: "Shopping → Hub: what is running out; ticked items become estimated expenses." },
-  { id: "finance", name: "Finance", emoji: "💶", color: C.finance, note: "Finance → Hub: spent this month, and how far you are from the next goal." },
+  { id: "finance", name: "Finance", emoji: "💶", color: C.finance, href: "/finance", note: "Finance → Hub: spent this month against the budget, and quick-add for what you just paid." },
   { id: "travel", name: "Travel", emoji: "✈️", color: C.travel, note: "Travel → Hub: the next trip and its rough cost." },
 ] as const;
 

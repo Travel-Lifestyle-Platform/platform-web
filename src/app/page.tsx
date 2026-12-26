@@ -8,6 +8,7 @@ import { Status } from "@/components/landing/status";
 import { SystemDesign } from "@/components/landing/system-design";
 import { ARCHITECTURE, C } from "@/lib/landing/data";
 import { Account } from "./account";
+import { FinanceHub } from "./finance/hub-tile";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -38,7 +39,13 @@ export default function Home({ searchParams }: PageProps<"/">) {
           </p>
         </section>
 
-        <Hub />
+        <Hub
+          money={
+            <Suspense fallback={null}>
+              <FinanceHub />
+            </Suspense>
+          }
+        />
 
         <Section id="architecture" eyebrow="02 / architecture" color={C.violet} title="Where everything runs"
           intro="Three VMs, each with one job: keep visitors safe, run the product, and protect the data. Inside the product VM an orchestrator keeps every service running — it restarts what fails, adds copies under load and ships updates without downtime. Every service carries its own nudges, so there is no separate AI box.">

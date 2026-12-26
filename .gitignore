@@ -45,3 +45,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# receipt OCR assets, copied from node_modules before each build (scripts/copy-ocr.mjs)
+/public/ocr/

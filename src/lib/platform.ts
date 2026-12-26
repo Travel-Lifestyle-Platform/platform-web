@@ -5,7 +5,13 @@ export type Me = { identityId: string; displayName: string | null; status: strin
 export type Person = Me;
 
 export type Reason = "DUE" | "SOON";
-export type Item = { id: string; name: string; note: string | null; onList: boolean; rhythmDays: number | null; daysSince: number | null; reason: Reason | null };
+export type Price = { amount: number; currency: string; source: "RECEIPT" | "MINE" | "GENERIC" };
+export type Item = {
+  id: string; name: string; note: string | null; onList: boolean; rhythmDays: number | null; daysSince: number | null; reason: Reason | null;
+  price: Price | null;
+};
+export type PriceOption = { category: number; sample: string; median: number };
+export type PriceChoice = { name: string; price: Price | null; options: PriceOption[]; category: number | null };
 export type ShoppingPage = { list: Item[]; suggested: Item[]; known: Item[] };
 export type Level = "PLENTY" | "LITTLE" | "OUT";
 export type Shelf = { name: string; level: Level; daysSince: number; rhythmDays: number | null };
@@ -14,14 +20,41 @@ export type Dish = { id: string; name: string; ingredients: Needed[] };
 export type KitchenPage = { fridge: Shelf[]; recipes: Dish[] };
 export type Ingredient = { name: string; amount: string | null };
 
+export const CATEGORIES = ["GROCERIES", "EATING_OUT", "GOING_OUT", "TRANSPORT", "TRAVEL", "HOME", "HEALTH", "SHOPPING", "FIXED", "OTHER"] as const;
+export type Category = (typeof CATEGORIES)[number];
+export type Line = { position: number; name: string; productKey: string | null; amount: number | null; boughtAt: string | null };
+export type Expense = {
+  id: string; spentAt: string; category: Category; note: string; amount: number | null; currency: string; amountEur: number | null;
+  rate: number; rateDate: string; status: "ESTIMATED" | "UNCONFIRMED" | "CONFIRMED"; source: "MANUAL" | "SHOPPING" | "RECEIPT" | "RECURRING";
+  lines: Line[]; missing: number;
+};
+export type Forecast = { income: number | null; recurring: number; variable: number; left: number | null; rough: boolean; months: number };
+export type Month = {
+  month: string; days: number; budget: number | null; spent: number; estimated: number; byCategory: Partial<Record<Category, number>>;
+  curve: { day: number; spent: number }[]; missing: number; paid: { id: string; note: string; amount: number | null; currency: string }[];
+  forecast: Forecast | null;
+};
+export type Income = { base: number | null; months: Record<string, number> };
+export type Recurring = {
+  id: string; name: string; category: Category; amount: number; currency: string; dayOfMonth: number;
+  months: Record<string, { amount: number | null; skipped: boolean }>;
+};
+export type Rates = { currencies: string[]; rates: Record<string, number> };
+export type Match = { name: string; productKey: string | null; estimate: number | null };
+export type ReceiptLine = { name: string; amount: number; productKey: string | null };
+
+/** A call whose refusal the person should read ("Currency CHF has no exchange rate."). */
+export type Sent<T> = { ok: true; data: T } | { ok: false; error: string };
+
 /**
  * `blockedSignsOut`: a 403 means the person was blocked or deleted (TC-L11) — their access token still looks valid,
  * so they are signed out at once. Owner-only identity endpoints answer 403 to others and do not set it.
  */
-async function call<T>(accessToken: string, path: string, method = "GET", body?: unknown, blockedSignsOut = false): Promise<T | null> {
+async function send<T>(accessToken: string, path: string, method = "GET", body?: unknown, blockedSignsOut = false): Promise<Sent<T>> {
   const gateway = process.env.GATEWAY_URL;
-  if (!gateway) return null;
+  if (!gateway) return { ok: false, error: "The platform cannot be reached right now." };
   let status = 0;
+  let error = "Something went wrong. Try again in a minute.";
   try {
     const response = await fetch(`${gateway}${path}`, {
       method,
@@ -31,19 +64,30 @@ async function call<T>(accessToken: string, path: string, method = "GET", body?:
       signal: AbortSignal.timeout(5000),
     });
     status = response.status;
-    if (response.ok) return response.status === 204 ? ({} as T) : ((await response.json()) as T);
+    if (response.ok) return { ok: true, data: response.status === 204 ? ({} as T) : ((await response.json()) as T) };
     console.error(`${method} ${path} failed`, response.status);
+    // A 400 carries our own service's message, written to be shown.
+    if (status === 400) error = ((await response.json().catch(() => null)) as { error?: string } | null)?.error ?? error;
   } catch (e) {
     console.error(`${method} ${path} failed`, e instanceof Error ? e.message : e);
   }
   // Outside the try: redirect() works by throwing.
   if (status === 403 && blockedSignsOut) redirect("/api/auth/logout?blocked=1");
-  return null;
+  return { ok: false, error };
+}
+
+async function call<T>(accessToken: string, path: string, method = "GET", body?: unknown, blockedSignsOut = false): Promise<T | null> {
+  const sent = await send<T>(accessToken, path, method, body, blockedSignsOut);
+  return sent.ok ? sent.data : null;
 }
 
 const identity = <T>(token: string, path: string, method = "GET") => call<T>(token, `/api/identity${path}`, method);
 // food-service answers 403 only for blocked or deleted people.
 const food = <T>(token: string, path: string, method = "GET", body?: unknown) => call<T>(token, `/api/food${path}`, method, body, true);
+
+// finance-service answers 403 only for blocked or deleted people, like food-service.
+const finance = <T>(token: string, path: string, method = "GET", body?: unknown) => call<T>(token, `/api/finance${path}`, method, body, true);
+const financeSend = <T>(token: string, path: string, method: string, body?: unknown) => send<T>(token, `/api/finance${path}`, method, body, true);
 
 export const getMe = (accessToken: string) => call<Me>(accessToken, "/api/identity/me", "GET", undefined, true);
 export const getPeople = (accessToken: string) => identity<Person[]>(accessToken, "/people");
@@ -65,6 +109,46 @@ export const replaceRecipe = (accessToken: string, id: string, name: string, ing
 export const deleteRecipe = (accessToken: string, id: string) => food<object>(accessToken, `/kitchen/recipes/${encodeURIComponent(id)}`, "DELETE");
 export const recipeAction = (accessToken: string, id: string, action: "shop" | "cooked") =>
   food<object>(accessToken, `/kitchen/recipes/${encodeURIComponent(id)}/${action}`, "POST");
+
+export const getPriceChoice = (accessToken: string, id: string) => food<PriceChoice>(accessToken, `/shopping/items/${encodeURIComponent(id)}/price`);
+export const setPrice = (accessToken: string, id: string, change: { category?: number | null; amount?: number | null }) =>
+  food<object>(accessToken, `/shopping/items/${encodeURIComponent(id)}/price`, "PUT", change);
+
+const month = (m?: string) => (m ? `?month=${encodeURIComponent(m)}` : "");
+export const getMonth = (accessToken: string, m?: string) => finance<Month>(accessToken, `/month${month(m)}`);
+export const getExpenses = (accessToken: string, m?: string) => finance<Expense[]>(accessToken, `/expenses${month(m)}`);
+export const addExpense = (accessToken: string, input: { text?: string; note?: string; amount?: number; currency?: string; category?: string; spentAt?: string }) =>
+  financeSend<Expense>(accessToken, "/expenses", "POST", input);
+export const changeExpense = (accessToken: string, id: string, change: Record<string, unknown>) =>
+  financeSend<Expense>(accessToken, `/expenses/${encodeURIComponent(id)}`, "PATCH", change);
+export const confirmExpense = (accessToken: string, id: string, amount?: number) =>
+  financeSend<Expense>(accessToken, `/expenses/${encodeURIComponent(id)}/confirm`, "POST", amount === undefined ? {} : { amount });
+export const deleteExpense = (accessToken: string, id: string) => finance<object>(accessToken, `/expenses/${encodeURIComponent(id)}`, "DELETE");
+export const setBudget = (accessToken: string, monthlyEur: number) => financeSend<object>(accessToken, "/budget", "PUT", { monthlyEur });
+export const getRates = (accessToken: string) => finance<Rates>(accessToken, "/rates");
+export const getIncome = (accessToken: string) => finance<Income>(accessToken, "/income");
+export const setIncome = (accessToken: string, m: string, amount: number | null) => financeSend<object>(accessToken, "/income", "PUT", { month: m, amount });
+export const getRecurring = (accessToken: string) => finance<Recurring[]>(accessToken, "/recurring");
+export const addRecurring = (accessToken: string, r: { name: string; amount: number; currency?: string; dayOfMonth: number }) =>
+  financeSend<{ id: string }>(accessToken, "/recurring", "POST", r);
+export const deleteRecurring = (accessToken: string, id: string) => finance<object>(accessToken, `/recurring/${encodeURIComponent(id)}`, "DELETE");
+export const setRecurringMonth = (accessToken: string, id: string, m: string, amount: number | null, skipped: boolean) =>
+  financeSend<object>(accessToken, `/recurring/${encodeURIComponent(id)}/month`, "PUT", { month: m, amount, skipped });
+export const getMatches = (accessToken: string, at: string) => finance<Match[]>(accessToken, `/receipts/matches?at=${encodeURIComponent(at)}`);
+export const confirmReceipt = (accessToken: string, r: { receiptId: string; store: string; purchasedAt: string; total?: number; lines: ReceiptLine[] }) =>
+  financeSend<Expense>(accessToken, "/receipts", "POST", r);
+
+/** "€1,234.50" — money always in the person's view as EUR with two decimals. */
+export function money(amount: number | null, currency = "EUR"): string {
+  if (amount === null) return "—";
+  return new Intl.NumberFormat("en-IE", { style: "currency", currency, minimumFractionDigits: currency === "JPY" ? 0 : 2 }).format(amount);
+}
+
+export const categoryName = (c: Category) => (c === "FIXED" ? "Fixed costs" : c.charAt(0) + c.slice(1).toLowerCase().replace("_", " "));
+
+/** "2026-12" → "December 2026". */
+export const monthName = (month: string) =>
+  new Date(`${month}-01T12:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 
 /** "every 7 days · last 8 days ago": why a product is suggested, in words. */
 export function explain(item: Pick<Item, "rhythmDays" | "daysSince">): string {

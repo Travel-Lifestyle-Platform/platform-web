@@ -3,7 +3,7 @@ import { ProductPage, SignInFirst, Unreachable } from "@/components/product-page
 import { buttonVariants } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { getSession } from "@/lib/auth";
-import { explain, getShopping, type Item } from "@/lib/platform";
+import { explain, getShopping, type Item, money } from "@/lib/platform";
 import { add, bought, remove, snooze } from "./actions";
 
 export const metadata: Metadata = { title: "Shopping · Lifestyle Platform" };
@@ -111,9 +111,26 @@ function Row({ item, detail, children }: { item: Item; detail: string | null; ch
       <div className="min-w-0">
         <p className="font-medium">{item.name}</p>
         {detail && <p className="text-sm text-muted-foreground">{detail}</p>}
+        <PriceTag item={item} />
       </div>
       <div className="flex items-center gap-2">{children}</div>
     </li>
+  );
+}
+
+/** A generic price is orientational (yellow marker); the person's own price (receipt or typed) is shown plainly. */
+function PriceTag({ item }: { item: Item }) {
+  return (
+    <a href={`/shopping/price/${item.id}`} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+      {item.price ? (
+        <>
+          ≈ {money(item.price.amount, item.price.currency)}{" "}
+          {item.price.source === "GENERIC" ? <span className="text-warning" title="Orientational price">⚠</span> : <span>· {item.price.source === "RECEIPT" ? "from your receipt" : "your price"}</span>}
+        </>
+      ) : (
+        "price?"
+      )}
+    </a>
   );
 }
 
