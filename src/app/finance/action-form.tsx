@@ -22,6 +22,7 @@ export function ActionForm({
   return (
     <form key={state.done} action={run} aria-label={label} className={className}>
       {children}
+      {state.note && <p role="status" className="basis-full text-sm text-muted-foreground">{state.note}</p>}
       {state.error && (
         <p role="alert" className="basis-full text-sm text-destructive">
           {state.error}

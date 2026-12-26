@@ -19,7 +19,16 @@ async function signIn(page: Page) {
 /** Opens a page and waits until it is interactive (forms submit through React, not as plain HTML). */
 async function open(page: Page, path: string) {
   await page.goto(path);
-  await page.waitForLoadState("networkidle");
+  await hydrated(page);
+}
+
+/** React has taken over the page (its fiber is on <main>): forms now submit through React. "Network idle" is not used:
+ * Next keeps link prefetches open for a long time. */
+async function hydrated(page: Page) {
+  await page.waitForFunction(() => {
+    const main = document.querySelector("main");
+    return !!main && Object.keys(main).some((k) => k.startsWith("__reactFiber"));
+  });
 }
 
 const expenses = (page: Page) => page.getByRole("region", { name: "Expenses" });
