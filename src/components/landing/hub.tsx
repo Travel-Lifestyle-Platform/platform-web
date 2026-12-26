@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { type FormEvent, type ReactNode, useState, useSyncExternalStore } from "react";
 import { APPS } from "@/lib/landing/data";
 import { clock, daylightText, sunPosition } from "@/lib/landing/sky";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,8 @@ function useNow(): Date | null {
   return useSyncExternalStore(subscribeClock, () => minuteNow, () => null);
 }
 
-export function Hub() {
+/** `money`: the signed-in person's Finance tile (server-rendered); visitors get the demo household's. */
+export function Hub({ money }: { money?: ReactNode }) {
   const [app, setApp] = useState<string | null>(null);
   const picked = APPS.find((a) => a.id === app);
 
@@ -45,6 +46,21 @@ export function Hub() {
       <div className="flex justify-center gap-2 p-0.5" aria-label="Apps">
         {APPS.map((a) => {
           const on = a.id === app;
+          // A released product opens on tap; one still to come only explains itself here.
+          if ("href" in a) {
+            return (
+              <a
+                key={a.id}
+                href={a.href}
+                title={a.name}
+                className="flex shrink-0 items-center gap-2 rounded-full border bg-card px-3.5 py-2 text-sm transition-colors hover:bg-secondary @min-[44rem]:px-4"
+              >
+                <span className="text-lg @min-[44rem]:text-base" aria-hidden>{a.emoji}</span>
+                <span className="font-semibold @max-[44rem]:sr-only">{a.name}</span>
+                <span className="text-[11px] text-muted-foreground @max-[44rem]:sr-only">open</span>
+              </a>
+            );
+          }
           return (
             <button
               key={a.id}
@@ -57,7 +73,7 @@ export function Hub() {
             >
               <span className="text-lg @min-[44rem]:text-base" aria-hidden>{a.emoji}</span>
               <span className="font-semibold @max-[44rem]:sr-only">{a.name}</span>
-              <span className="text-[11px] text-muted-foreground @max-[44rem]:sr-only">{"href" in a ? "open" : "later"}</span>
+              <span className="text-[11px] text-muted-foreground @max-[44rem]:sr-only">later</span>
             </button>
           );
         })}
@@ -71,15 +87,10 @@ export function Hub() {
         </div>
         <div className="flex flex-wrap gap-3">
           <Weather />
-          <Money />
+          {money ?? <DemoMoney />}
         </div>
         <p className="rounded-xl border border-dashed bg-secondary px-3 py-2.5 text-sm text-muted-foreground">
-          {picked ? picked.note : "Tap an app above to see what it brings here."}
-          {picked && "href" in picked && (
-            <a href={picked.href} className="ml-1.5 font-medium text-foreground underline underline-offset-4">
-              Open {picked.name} →
-            </a>
-          )}
+          {picked ? picked.note : "Tap an app above to open it; the ones still to come show what they will bring here."}
         </p>
       </div>
     </section>
@@ -135,7 +146,34 @@ function Weather() {
   );
 }
 
-function Money() {
+/** Demo quick-add: "coffee 2.50" lands in the list of this tab only and is gone on leaving; nothing reaches the platform. */
+function DemoQuickAdd({ onAdd }: { onAdd: (e: { desc: string; t: string; amount: string }) => void }) {
+  const [text, setText] = useState("");
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const m = text.trim().match(/^(.*?)\s*(\d+(?:[.,]\d{1,2})?)\s*(€|eur)?$/i);
+    if (!m || !m[1]) return;
+    onAdd({ desc: m[1], t: "now", amount: `€${Number(m[2].replace(",", ".")).toFixed(2)}` });
+    setText("");
+  }
+  return (
+    <form onSubmit={submit} aria-label="Try quick-add" className="flex gap-2">
+      <label className="sr-only" htmlFor="demo-add">Expense</label>
+      <input
+        id="demo-add"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        maxLength={60}
+        placeholder="Try it: coffee 2.50"
+        className="h-9 min-w-0 flex-1 rounded-full border bg-background px-3 text-sm"
+      />
+      <button className="h-9 rounded-full bg-primary px-4 text-sm text-primary-foreground">Add</button>
+    </form>
+  );
+}
+
+export function DemoMoney() {
+  const [expenses, setExpenses] = useState(EXPENSES);
   return (
     <div className="flex flex-[1_1_250px] flex-col gap-2.5">
       <div className="flex items-center gap-3.5 rounded-[20px] border border-travel/30 bg-travel/10 p-4">
@@ -162,12 +200,13 @@ function Money() {
       </div>
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-muted-foreground">Latest expenses</span>
-        {EXPENSES.map((e) => (
-          <div key={e.desc} className={cn("flex justify-between gap-3 rounded-[10px] bg-secondary px-3 py-2 text-sm")}>
+        {expenses.slice(0, 4).map((e, i) => (
+          <div key={`${e.desc}-${i}`} className={cn("flex justify-between gap-3 rounded-[10px] bg-secondary px-3 py-2 text-sm")}>
             <span>{e.desc}</span>
             <span className="flex gap-3"><span className="text-muted-foreground">{e.t}</span><b>{e.amount}</b></span>
           </div>
         ))}
+        <DemoQuickAdd onAdd={(e) => setExpenses((list) => [e, ...list])} />
       </div>
     </div>
   );

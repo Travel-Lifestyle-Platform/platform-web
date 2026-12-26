@@ -141,7 +141,8 @@ async function PeopleList() {
                       <input type="hidden" name="id" value={p.identityId} />
                       <p>
                         Delete {p.displayName ?? "this person"} and all their
-                        data? This cannot be undone.
+                        data? This cannot be undone. Their Food, Shopping and
+                        Finance data goes within a minute.
                       </p>
                       <SubmitButton
                         className={buttonVariants({

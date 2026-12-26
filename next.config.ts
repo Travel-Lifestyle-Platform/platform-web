@@ -5,9 +5,12 @@ const isDev = process.env.NODE_ENV !== "production";
 // shortcut: 'unsafe-inline' scripts because Next injects inline bootstrap scripts; move to nonces when auth lands.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // 'wasm-unsafe-eval': the receipt OCR (tesseract.js) compiles WebAssembly; it allows no JavaScript eval.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
+  "worker-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  // blob:: the receipt photo is previewed from the device's memory (never uploaded).
+  "img-src 'self' data: blob:",
   "font-src 'self'",
   "connect-src 'self'",
   "frame-ancestors 'none'",
