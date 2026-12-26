@@ -1,4 +1,4 @@
-import { ShoppingCart, Users, Utensils } from "lucide-react";
+import { Plane, ShoppingCart, UserRound, Users, Utensils, Wallet } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getSession } from "@/lib/auth";
 import { daysLeft, getMe } from "@/lib/platform";
@@ -29,16 +29,27 @@ export async function Account() {
         <Utensils className="size-4" aria-hidden />
         <span className="sr-only lg:not-sr-only">Food</span>
       </a>
+      <a href="/finance" className="flex items-center gap-1 text-muted-foreground hover:text-foreground" title="Finance">
+        <Wallet className="size-4" aria-hidden />
+        <span className="sr-only lg:not-sr-only">Finance</span>
+      </a>
+      <a href="/travel" className="flex items-center gap-1 text-muted-foreground hover:text-foreground" title="Travel">
+        <Plane className="size-4" aria-hidden />
+        <span className="sr-only lg:not-sr-only">Travel</span>
+      </a>
       {me?.owner && (
         <a href="/people" className="flex items-center gap-1 text-muted-foreground hover:text-foreground" title="People">
           <Users className="size-4" aria-hidden />
           <span className="sr-only lg:not-sr-only">People</span>
         </a>
       )}
-      <span className="hidden max-w-[16ch] truncate text-muted-foreground sm:inline" title={me?.displayName ?? undefined}>
-        <span className="sr-only">Signed in as </span>
-        {me?.displayName ?? "Signed in"}
-      </span>
+      <a href="/profile" className="flex items-center gap-1 text-muted-foreground hover:text-foreground" title="Profile and notifications">
+        <UserRound className="size-4 sm:hidden" aria-hidden />
+        <span className="sr-only sm:not-sr-only sm:max-w-[16ch] sm:truncate">
+          <span className="sr-only">Profile of </span>
+          {me?.displayName ?? "Profile"}
+        </span>
+      </a>
       <a href="/api/auth/logout" className={buttonVariants({ variant: "outline", className: "rounded-full" })}>
         Sign out
       </a>

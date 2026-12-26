@@ -30,6 +30,9 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Lifestyle Platform",
   description: "Food, shopping, finance and travel in one place.",
+  // iPhone: installed from Safari's "Add to Home Screen", it opens like an app and can receive push (iOS 16.4+).
+  appleWebApp: { capable: true, title: "Lifestyle", statusBarStyle: "black-translucent" },
+  icons: { apple: "/brand/icon-192.png" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -36,47 +36,25 @@ function useNow(): Date | null {
 
 /** `money`: the signed-in person's Finance tile (server-rendered); visitors get the demo household's. */
 export function Hub({ money }: { money?: ReactNode }) {
-  const [app, setApp] = useState<string | null>(null);
-  const picked = APPS.find((a) => a.id === app);
 
   return (
     <section id="hub" className="mx-auto flex w-full max-w-[1000px] scroll-mt-20 flex-col gap-3 px-4 pb-10 sm:px-6">
       {/* Centred; below 44rem of width the tabs no longer fit with words, so they become icons only. */}
       <div className="@container">
       <div className="flex justify-center gap-2 p-0.5" aria-label="Apps">
-        {APPS.map((a) => {
-          const on = a.id === app;
-          // A released product opens on tap; one still to come only explains itself here.
-          if ("href" in a) {
-            return (
-              <a
-                key={a.id}
-                href={a.href}
-                title={a.name}
-                className="flex shrink-0 items-center gap-2 rounded-full border bg-card px-3.5 py-2 text-sm transition-colors hover:bg-secondary @min-[44rem]:px-4"
-              >
-                <span className="text-lg @min-[44rem]:text-base" aria-hidden>{a.emoji}</span>
-                <span className="font-semibold @max-[44rem]:sr-only">{a.name}</span>
-                <span className="text-[11px] text-muted-foreground @max-[44rem]:sr-only">open</span>
-              </a>
-            );
-          }
-          return (
-            <button
-              key={a.id}
-              type="button"
-              aria-pressed={on}
-              title={a.name}
-              onClick={() => setApp(on ? null : a.id)}
-              className="flex shrink-0 cursor-pointer items-center gap-2 rounded-full border bg-card px-3.5 py-2 text-sm transition-colors @min-[44rem]:px-4"
-              style={on ? { borderColor: a.color, background: `color-mix(in oklab, ${a.color} 20%, transparent)` } : undefined}
-            >
-              <span className="text-lg @min-[44rem]:text-base" aria-hidden>{a.emoji}</span>
-              <span className="font-semibold @max-[44rem]:sr-only">{a.name}</span>
-              <span className="text-[11px] text-muted-foreground @max-[44rem]:sr-only">later</span>
-            </button>
-          );
-        })}
+        {/* Every product is released: each opens on tap. */}
+        {APPS.map((a) => (
+          <a
+            key={a.id}
+            href={a.href}
+            title={a.name}
+            className="flex shrink-0 items-center gap-2 rounded-full border bg-card px-3.5 py-2 text-sm transition-colors hover:bg-secondary @min-[44rem]:px-4"
+          >
+            <span className="text-lg @min-[44rem]:text-base" aria-hidden>{a.emoji}</span>
+            <span className="font-semibold @max-[44rem]:sr-only">{a.name}</span>
+            <span className="text-[11px] text-muted-foreground @max-[44rem]:sr-only">open</span>
+          </a>
+        ))}
       </div>
       </div>
 
@@ -89,9 +67,6 @@ export function Hub({ money }: { money?: ReactNode }) {
           <Weather />
           {money ?? <DemoMoney />}
         </div>
-        <p className="rounded-xl border border-dashed bg-secondary px-3 py-2.5 text-sm text-muted-foreground">
-          {picked ? picked.note : "Tap an app above to open it; the ones still to come show what they will bring here."}
-        </p>
       </div>
     </section>
   );

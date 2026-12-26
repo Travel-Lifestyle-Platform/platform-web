@@ -21,7 +21,7 @@ import {
 
 // finance-service checks who owns what and validates every value; these pass the signed-in user's token on and
 // hand its refusal text back to the form.
-export type FormState = { error: string | null; done: number };
+export type FormState = { error: string | null; done: number; note?: string };
 
 const text = (form: FormData, key: string) => {
   const value = form.get(key);

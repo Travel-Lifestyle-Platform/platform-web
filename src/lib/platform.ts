@@ -43,6 +43,21 @@ export type Rates = { currencies: string[]; rates: Record<string, number> };
 export type Match = { name: string; productKey: string | null; estimate: number | null };
 export type ReceiptLine = { name: string; amount: number; productKey: string | null };
 
+export type Country = { code: string; name: string };
+export type TripCost = { flights: number; stay: number; food: number; fuel: number; vignettes: number; ferry: number; total: number; km: number | null; straightLine: boolean };
+export type Goal = {
+  id: string; city: string; country: string; countryName: string; origin: string; month: string; startDate: string | null; nights: number;
+  travellers: number; mode: "PLANE" | "CAR"; remindMonths: number; tickets: number | null; cost: TripCost; saved: number; mine: number;
+  months: number | null; now: boolean; owner: boolean; members: number; bestMonth: number | null;
+};
+export type TripInvitation = { id: string; goalId: string; city: string; countryName: string; month: string };
+export type TravelPage = { leftPerMonth: number | null; goals: Goal[]; invitations: TripInvitation[]; goNow: { goal: string; insteadOf: string } | null };
+export type NewGoal = { city: string; country: string; origin?: string; month: string; startDate?: string | null; nights: number; travellers: number; mode: string; remindMonths?: number };
+export const TOPICS = ["FOOD", "SHOPPING", "FINANCE", "TRAVEL"] as const;
+export type NotificationProfile = { quietFrom: string; quietTo: string; morning: string; topics: string[]; homeCity: string | null; zone: string };
+export type ProfilePage = { profile: NotificationProfile; vapidPublicKey: string; devices: number };
+export type NudgeCard = { id: string; topic: string; text: string; url: string | null; createdAt: string };
+
 /** A call whose refusal the person should read ("Currency CHF has no exchange rate."). */
 export type Sent<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -64,7 +79,11 @@ async function send<T>(accessToken: string, path: string, method = "GET", body?:
       signal: AbortSignal.timeout(5000),
     });
     status = response.status;
-    if (response.ok) return { ok: true, data: response.status === 204 ? ({} as T) : ((await response.json()) as T) };
+    // 202/204 come without a body (e.g. "invitation sent"): nothing to parse.
+    if (response.ok) {
+      const body = await response.text();
+      return { ok: true, data: (body ? JSON.parse(body) : {}) as T };
+    }
     console.error(`${method} ${path} failed`, response.status);
     // A 400 carries our own service's message, written to be shown.
     if (status === 400) error = ((await response.json().catch(() => null)) as { error?: string } | null)?.error ?? error;
@@ -88,6 +107,13 @@ const food = <T>(token: string, path: string, method = "GET", body?: unknown) =>
 // finance-service answers 403 only for blocked or deleted people, like food-service.
 const finance = <T>(token: string, path: string, method = "GET", body?: unknown) => call<T>(token, `/api/finance${path}`, method, body, true);
 const financeSend = <T>(token: string, path: string, method: string, body?: unknown) => send<T>(token, `/api/finance${path}`, method, body, true);
+
+const travel = <T>(token: string, path: string, method = "GET", body?: unknown) => call<T>(token, `/api/travel${path}`, method, body, true);
+const travelSend = <T>(token: string, path: string, method: string, body?: unknown) => send<T>(token, `/api/travel${path}`, method, body, true);
+const notifications = <T>(token: string, path: string, method = "GET", body?: unknown) =>
+  call<T>(token, `/api/notifications${path}`, method, body, true);
+const notificationsSend = <T>(token: string, path: string, method: string, body?: unknown) =>
+  send<T>(token, `/api/notifications${path}`, method, body, true);
 
 export const getMe = (accessToken: string) => call<Me>(accessToken, "/api/identity/me", "GET", undefined, true);
 export const getPeople = (accessToken: string) => identity<Person[]>(accessToken, "/people");
@@ -137,6 +163,25 @@ export const setRecurringMonth = (accessToken: string, id: string, m: string, am
 export const getMatches = (accessToken: string, at: string) => finance<Match[]>(accessToken, `/receipts/matches?at=${encodeURIComponent(at)}`);
 export const confirmReceipt = (accessToken: string, r: { receiptId: string; store: string; purchasedAt: string; total?: number; lines: ReceiptLine[] }) =>
   financeSend<Expense>(accessToken, "/receipts", "POST", r);
+
+export const getCountries = (t: string) => travel<Country[]>(t, "/countries");
+export const getTravel = (t: string) => travel<TravelPage>(t, "/goals");
+export const createGoal = (t: string, g: NewGoal) => travelSend<{ id: string }>(t, "/goals", "POST", g);
+export const deleteGoal = (t: string, id: string) => travel<object>(t, `/goals/${encodeURIComponent(id)}`, "DELETE");
+export const orderGoals = (t: string, ids: string[]) => travel<object>(t, "/goals/order", "PUT", { ids });
+export const contribute = (t: string, id: string, amount: number) => travelSend<object>(t, `/goals/${encodeURIComponent(id)}/contributions`, "POST", { amount });
+export const setTickets = (t: string, id: string, amount: number | null) => travelSend<object>(t, `/goals/${encodeURIComponent(id)}/tickets`, "PUT", { amount });
+export const invite = (t: string, id: string, email: string) => travelSend<object>(t, `/goals/${encodeURIComponent(id)}/invitations`, "POST", { email });
+export const answerInvitation = (t: string, id: string, accept: boolean) =>
+  travel<object>(t, `/invitations/${encodeURIComponent(id)}/${accept ? "accept" : "decline"}`, "POST");
+
+export const getProfile = (t: string) => notifications<ProfilePage>(t, "/profile");
+export const saveProfile = (t: string, p: NotificationProfile) => notificationsSend<object>(t, "/profile", "PUT", p);
+export const subscribePush = (t: string, s: unknown) => notificationsSend<object>(t, "/subscriptions", "POST", s);
+export const unsubscribePush = (t: string, endpoint: string) => notifications<object>(t, "/subscriptions", "DELETE", { endpoint });
+export const testPush = (t: string) => notifications<{ devices: number }>(t, "/test", "POST");
+export const getCards = (t: string) => notifications<NudgeCard[]>(t, "/cards");
+export const dismissCard = (t: string, id: string) => notifications<object>(t, `/cards/${encodeURIComponent(id)}/dismiss`, "POST");
 
 /** "€1,234.50" — money always in the person's view as EUR with two decimals. */
 export function money(amount: number | null, currency = "EUR"): string {
