@@ -15,7 +15,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "1.10.0",
     "@opentelemetry/api": "1.9.1",
     "@opentelemetry/api-logs": "0.223.3",
     "@opentelemetry/instrumentation": "0.223.3",
@@ -29,7 +29,7 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "jose": "^6.3.1",
-    "lucide-react": "^1.94.0",
+    "lucide-react": "1.96.0",
     "next": "16.5.3",
     "openid-client": "^6.9.1",
     "react": "19.3.1",
@@ -41,13 +41,13 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "^4.3.5",
-    "@types/node": "^22.20.8",
+    "@types/node": "26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5",
+    "typescript": "6.0.3",
     "vitest": "^5.1.2"
   }
 }
