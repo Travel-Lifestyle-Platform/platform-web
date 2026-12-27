@@ -165,7 +165,7 @@ function GoalRow({ goal: g, index, ids }: { goal: Goal; index: number; ids: stri
             {index + 1}. {g.city}, {g.countryName}
           </p>
           <p className="text-sm text-muted-foreground">
-            {monthName(g.month)} · {g.nights} nights · {g.travellers} {g.travellers === 1 ? "person" : "people"} · {g.mode === "CAR" ? "by car" : "by plane"}
+            {monthName(g.month)} · {g.nights} {g.nights === 1 ? "night" : "nights"} · {g.travellers} {g.travellers === 1 ? "person" : "people"} · {g.mode === "CAR" ? "by car" : "by plane"}
             {g.members > 1 && <> · shared with {g.members - 1}</>}
           </p>
         </div>

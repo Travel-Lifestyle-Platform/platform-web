@@ -5,6 +5,12 @@ import { dismiss } from "../hub-actions";
 import { Bell, Estimated, PaidPrompts, QuickAdd, Spent, when } from "./parts";
 
 /** The Hub's money tile: the signed-in person's month, what still needs an answer, and quick-add; visitors see the demo. */
+/** The Hub's header note: visitors see sample data; a signed-in person sees their own, so nothing is said. */
+export async function HubLabel() {
+  if (await getSession()) return null;
+  return <span className="text-xs text-muted-foreground">sample data · demo household</span>;
+}
+
 export async function FinanceHub() {
   const session = await getSession();
   if (!session) return <DemoMoney />;
@@ -39,7 +45,7 @@ export async function FinanceHub() {
             <span className="text-xs text-travel">First goal · {goal.city}</span>
             <span className="font-heading text-2xl leading-tight font-semibold">{money(Math.max(0, goal.cost.total - goal.saved))}</span>
             <span className="text-xs text-muted-foreground">
-              still to put aside · {goal.now ? "you can go" : goal.months === null ? "add income to see when" : `~${goal.months} months`}
+              still to put aside · {goal.now ? "you can go" : goal.months === null ? "add income to see when" : `~${goal.months} ${goal.months === 1 ? "month" : "months"}`}
             </span>
           </span>
         </a>

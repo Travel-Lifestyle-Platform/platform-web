@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { ProductPage, SignInFirst, Unreachable } from "@/components/product-page";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { getSession } from "@/lib/auth";
-import { getMe, getProfile, TOPICS } from "@/lib/platform";
+import { getHousehold, getMe, getProfile, TOPICS } from "@/lib/platform";
 import { ActionForm } from "../finance/action-form";
-import { field, primary } from "../finance/parts";
-import { save } from "./actions";
+import { field, outline, primary } from "../finance/parts";
+import { answerHousehold, inviteHousehold, leave, save } from "./actions";
 import { PushToggle } from "./push-toggle";
 
 export const metadata: Metadata = { title: "Profile · Lifestyle Platform" };
@@ -24,7 +24,7 @@ export default function ProfilePage() {
 async function Profile() {
   const session = await getSession();
   if (!session) return <SignInFirst what="your profile" />;
-  const [page, me] = await Promise.all([getProfile(session.accessToken), getMe(session.accessToken)]);
+  const [page, me, household] = await Promise.all([getProfile(session.accessToken), getMe(session.accessToken), getHousehold(session.accessToken)]);
   if (!page) return <Unreachable what="Your profile" />;
   const p = page.profile;
 
@@ -80,6 +80,58 @@ async function Profile() {
           <SubmitButton className={`${primary} w-fit`}>Save</SubmitButton>
         </ActionForm>
       </section>
+
+      {household && (
+        <section aria-label="Household" className="flex flex-col gap-3">
+          <h2 className="font-heading text-xl font-semibold">Household</h2>
+          <p className="text-sm text-muted-foreground">
+            People in your household share one shopping list, the fridge and recipes. Finance stays yours alone.
+          </p>
+          {household.invitations.map((i) => (
+            <div key={i.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-food/40 bg-food/10 px-3 py-2 text-sm">
+              <span>
+                <b>{i.from.join(", ") || "Someone"}</b> invited you to their household. Your list, fridge and recipes come along.
+              </span>
+              <span className="flex gap-2">
+                {["accept", "decline"].map((a) => (
+                  <form key={a} action={answerHousehold}>
+                    <input type="hidden" name="id" value={i.id} />
+                    <input type="hidden" name="answer" value={a} />
+                    <SubmitButton className={a === "accept" ? primary : outline}>{a === "accept" ? "Join" : "No, thanks"}</SubmitButton>
+                  </form>
+                ))}
+              </span>
+            </div>
+          ))}
+          <ul aria-label="Members" className="flex flex-col gap-1 text-sm">
+            {household.members.map((m) => (
+              <li key={m.identityId}>
+                {m.name ?? "Someone"}
+                {m.you && <span className="text-muted-foreground"> (you)</span>}
+              </li>
+            ))}
+            {household.invited.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center gap-2 text-muted-foreground">
+                {i.email} · invited
+                <form action={answerHousehold}>
+                  <input type="hidden" name="id" value={i.id} />
+                  <input type="hidden" name="answer" value="cancel" />
+                  <SubmitButton className={outline}>Cancel</SubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+          <ActionForm action={inviteHousehold} label="Invite to household" className="flex flex-wrap gap-2">
+            <label className="sr-only" htmlFor="household-email">Email of the person to share with</label>
+            <input id="household-email" name="email" type="email" required placeholder="share with (email)" className={`${field} min-w-0 flex-1 sm:max-w-xs`} />
+            <SubmitButton className={outline}>Invite</SubmitButton>
+          </ActionForm>
+          {/* Kept after leaving, so its "You left" note stays on screen. */}
+          <ActionForm action={leave} label="Leave household">
+            {household.members.length > 1 && <SubmitButton className={`${outline} w-fit`}>Leave household</SubmitButton>}
+          </ActionForm>
+        </section>
+      )}
     </div>
   );
 }

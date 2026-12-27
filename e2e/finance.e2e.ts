@@ -44,6 +44,7 @@ test("signed out, Finance asks to sign in and the Hub's quick-add is a demo", as
   await open(page, "/finance");
   await expect(page.getByRole("link", { name: "Sign in" }).last()).toBeVisible();
   await open(page, "/");
+  await expect(page.getByText("sample data · demo household")).toBeVisible();
   const demo = page.getByRole("form", { name: "Try quick-add" });
   await demo.getByLabel("Expense", { exact: true }).fill(`demo coffee ${run} 2.50`);
   await demo.getByRole("button", { name: "Add" }).click();
@@ -107,6 +108,7 @@ test.describe("signed in", () => {
     await open(page, "/");
     const tile = page.getByLabel("Your money");
     await expect(tile).toContainText("of the €1,200.00 budget");
+    await expect(page.getByText("sample data · demo household")).toHaveCount(0);
     await tile.getByLabel("Expense", { exact: true }).fill(`hub taxi ${run} 7`);
     await tile.getByRole("button", { name: "Add" }).click();
     await expect(tile).toContainText(`hub taxi ${run}`);

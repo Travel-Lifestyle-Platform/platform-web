@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProductPage, SignInFirst, Unreachable } from "@/components/product-page";
+import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import { buttonVariants } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { getSession } from "@/lib/auth";
@@ -14,6 +15,7 @@ const outline = buttonVariants({ size: "sm", variant: "outline", className: "rou
 export default function ShoppingPage() {
   return (
     <ProductPage>
+      <RefreshOnFocus />
       <Shopping />
     </ProductPage>
   );
@@ -57,7 +59,7 @@ async function Shopping() {
         <>
           <Section title="On the list" empty="Nothing on the list.">
             {page.list.map((i) => (
-              <Row key={i.id} item={i} detail={i.note}>
+              <Row key={i.id} item={i} detail={join(i.note, i.addedBy && `added by ${i.addedBy}`)}>
                 <Act action={bought} id={i.id} className={primary}>Bought</Act>
                 <Act action={remove} id={i.id} className={outline}>Remove</Act>
               </Row>
@@ -67,7 +69,7 @@ async function Shopping() {
           {page.suggested.length > 0 && (
             <Section title="Time to buy">
               {page.suggested.map((i) => (
-                <Row key={i.id} item={i} detail={`${i.reason === "SOON" ? "Soon · " : ""}${explain(i)}`}>
+                <Row key={i.id} item={i} detail={join(`${i.reason === "SOON" ? "Soon · " : ""}${explain(i)}`, boughtBy(i))}>
                   <form action={add}>
                     <input type="hidden" name="name" value={i.name} />
                     <SubmitButton className={primary}>Add to list</SubmitButton>
@@ -81,7 +83,7 @@ async function Shopping() {
           {page.known.length > 0 && (
             <Section title="Bought before">
               {page.known.map((i) => (
-                <Row key={i.id} item={i} detail={explain(i)}>
+                <Row key={i.id} item={i} detail={join(explain(i), boughtBy(i))}>
                   <form action={add}>
                     <input type="hidden" name="name" value={i.name} />
                     <SubmitButton className={outline}>Add</SubmitButton>
@@ -104,6 +106,10 @@ function Section({ title, empty, children }: { title: string; empty?: string; ch
     </section>
   );
 }
+
+/** In a household of several, who added or last bought it (names come only when there is someone to tell apart). */
+const boughtBy = (i: Item) => i.boughtBy && `last bought by ${i.boughtBy}`;
+const join = (...parts: (string | null)[]) => parts.filter(Boolean).join(" · ") || null;
 
 function Row({ item, detail, children }: { item: Item; detail: string | null; children: React.ReactNode }) {
   return (

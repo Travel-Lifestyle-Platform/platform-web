@@ -34,8 +34,11 @@ function useNow(): Date | null {
   return useSyncExternalStore(subscribeClock, () => minuteNow, () => null);
 }
 
-/** `money`: the signed-in person's Finance tile (server-rendered); visitors get the demo household's. */
-export function Hub({ money }: { money?: ReactNode }) {
+/**
+ * `money`: the signed-in person's Finance tile (server-rendered); visitors get the demo household's.
+ * `label`: the header note, decided on the server too ("sample data" only for visitors).
+ */
+export function Hub({ money, label }: { money?: ReactNode; label?: ReactNode }) {
 
   return (
     <section id="hub" className="mx-auto flex w-full max-w-[1000px] scroll-mt-20 flex-col gap-3 px-4 pb-10 sm:px-6">
@@ -61,7 +64,7 @@ export function Hub({ money }: { money?: ReactNode }) {
       <div className="flex flex-col gap-3.5 rounded-[28px] border border-brand/40 bg-card p-4 shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--brand)_60%,transparent)] sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-heading text-xl font-semibold">Hub</span>
-          <span className="text-xs text-muted-foreground">sample data · demo household</span>
+          {label}
         </div>
         <div className="flex flex-wrap gap-3">
           <Weather />

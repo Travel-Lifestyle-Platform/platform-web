@@ -8,7 +8,7 @@ export type Reason = "DUE" | "SOON";
 export type Price = { amount: number; currency: string; source: "RECEIPT" | "MINE" | "GENERIC" };
 export type Item = {
   id: string; name: string; note: string | null; onList: boolean; rhythmDays: number | null; daysSince: number | null; reason: Reason | null;
-  price: Price | null;
+  price: Price | null; addedBy: string | null; boughtBy: string | null;
 };
 export type PriceOption = { category: number; sample: string; median: number };
 export type PriceChoice = { name: string; price: Price | null; options: PriceOption[]; category: number | null };
@@ -18,6 +18,11 @@ export type Shelf = { name: string; level: Level; daysSince: number; rhythmDays:
 export type Needed = { name: string; amount: string | null; have: boolean; onList: boolean };
 export type Dish = { id: string; name: string; ingredients: Needed[] };
 export type KitchenPage = { fridge: Shelf[]; recipes: Dish[] };
+export type HouseholdPage = {
+  members: { identityId: string; name: string | null; you: boolean }[];
+  invited: { id: string; email: string }[];
+  invitations: { id: string; from: string[] }[];
+};
 export type Ingredient = { name: string; amount: string | null };
 
 export const CATEGORIES = ["GROCERIES", "EATING_OUT", "GOING_OUT", "TRANSPORT", "TRAVEL", "HOME", "HEALTH", "SHOPPING", "FIXED", "OTHER"] as const;
@@ -103,6 +108,7 @@ async function call<T>(accessToken: string, path: string, method = "GET", body?:
 const identity = <T>(token: string, path: string, method = "GET") => call<T>(token, `/api/identity${path}`, method);
 // food-service answers 403 only for blocked or deleted people.
 const food = <T>(token: string, path: string, method = "GET", body?: unknown) => call<T>(token, `/api/food${path}`, method, body, true);
+const foodSend = <T>(token: string, path: string, method: string, body?: unknown) => send<T>(token, `/api/food${path}`, method, body, true);
 
 // finance-service answers 403 only for blocked or deleted people, like food-service.
 const finance = <T>(token: string, path: string, method = "GET", body?: unknown) => call<T>(token, `/api/finance${path}`, method, body, true);
@@ -136,6 +142,12 @@ export const deleteRecipe = (accessToken: string, id: string) => food<object>(ac
 export const recipeAction = (accessToken: string, id: string, action: "shop" | "cooked") =>
   food<object>(accessToken, `/kitchen/recipes/${encodeURIComponent(id)}/${action}`, "POST");
 
+export const getHousehold = (t: string) => food<HouseholdPage>(t, "/household");
+export const inviteToHousehold = (t: string, email: string) => foodSend<object>(t, "/household/invites", "POST", { email });
+export const cancelHouseholdInvite = (t: string, id: string) => food<object>(t, `/household/invites/${encodeURIComponent(id)}`, "DELETE");
+export const answerHouseholdInvite = (t: string, id: string, accept: boolean) =>
+  food<object>(t, `/household/invites/${encodeURIComponent(id)}/${accept ? "accept" : "decline"}`, "POST");
+export const leaveHousehold = (t: string) => foodSend<object>(t, "/household/leave", "POST");
 export const getPriceChoice = (accessToken: string, id: string) => food<PriceChoice>(accessToken, `/shopping/items/${encodeURIComponent(id)}/price`);
 export const setPrice = (accessToken: string, id: string, change: { category?: number | null; amount?: number | null }) =>
   food<object>(accessToken, `/shopping/items/${encodeURIComponent(id)}/price`, "PUT", change);
