@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProductPage, SignInFirst, Unreachable } from "@/components/product-page";
+import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import { buttonVariants } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { getSession } from "@/lib/auth";
@@ -20,6 +21,7 @@ const LEVEL: Record<Level, { text: string; dot: string }> = {
 export default function FoodPage() {
   return (
     <ProductPage>
+      <RefreshOnFocus />
       <Food />
     </ProductPage>
   );

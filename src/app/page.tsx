@@ -8,7 +8,7 @@ import { Status } from "@/components/landing/status";
 import { SystemDesign } from "@/components/landing/system-design";
 import { ARCHITECTURE, C } from "@/lib/landing/data";
 import { Account } from "./account";
-import { FinanceHub } from "./finance/hub-tile";
+import { FinanceHub, HubLabel } from "./finance/hub-tile";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -43,6 +43,11 @@ export default function Home({ searchParams }: PageProps<"/">) {
           money={
             <Suspense fallback={null}>
               <FinanceHub />
+            </Suspense>
+          }
+          label={
+            <Suspense fallback={null}>
+              <HubLabel />
             </Suspense>
           }
         />
